@@ -1,114 +1,180 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Asimovian&display=swap" rel="stylesheet">
-<style>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Asimovian&display=swap" rel="stylesheet">
+  <style>
     #space {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-}
-.asimovian-regular {
-  font-family: "Asimovian", sans-serif;
-  font-weight: 400;
-  font-style: normal;
-}
-</style>
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    .asimovian-regular {
+      font-family: "Asimovian", sans-serif;
+      font-weight: 400;
+      font-style: normal;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    h1 {
+      color: white;
+      font-size: clamp(3rem, 10vw, 8rem);
+      text-align: center;
+      margin: 0;
+      z-index: 1;
+    }
+
+    #content-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    #timer {
+      color: white;
+      font-family: "Asimovian", sans-serif;
+      font-size: clamp(1.5rem, 5vw, 4rem);
+      margin-top: 20px;
+    }
+  </style>
 </head>
+
 <body>
-   <h1 style="color:white;font-size:125px;text-align:center;" class="asimovian-regular">Coming Soon</h1>
-  
+  <div id="content-container">
+    <h1 class="asimovian-regular">Coming Soon</h1>
+    <div id="timer"></div>
+  </div>
+
   <canvas id="space"></canvas>
   <script>
     const canvas = document.getElementById('space');
-const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d');
 
-let w, h;
-let stars = [];
-let meteors = [];
+    let w, h;
+    let stars = [];
+    let meteors = [];
 
-function resize() {
-  w = canvas.width = window.innerWidth;
-  h = canvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resize);
-resize();
-
-// Gwiazdy
-for (let i = 0; i < 200; i++) {
-  stars.push({
-    x: Math.random() * w,
-    y: Math.random() * h,
-    size: Math.random() * 2,
-    speed: Math.random() * 0.5 + 0.2
-  });
-}
-
-// Meteory
-function spawnMeteor() {
-  meteors.push({
-    x: Math.random() * w,
-    y: -20,
-    length: Math.random() * 80 + 40,
-    speed: Math.random() * 8 + 5,
-    angle: Math.PI / 4,
-    opacity: 1
-  });
-  setTimeout(spawnMeteor, Math.random() * 2000 + 1000);
-}
-spawnMeteor();
-
-function drawStars() {
-  ctx.fillStyle = "black";
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = "white";
-  for (let star of stars) {
-    ctx.beginPath();
-    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-    ctx.fill();
-    star.y += star.speed;
-    if (star.y > h) {
-      star.y = 0;
-      star.x = Math.random() * w;
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
     }
-  }
-}
+    window.addEventListener('resize', resize);
+    resize();
 
-function drawMeteors() {
-  for (let i = meteors.length - 1; i >= 0; i--) {
-    let m = meteors[i];
-    ctx.strokeStyle = `rgba(255,255,255,${m.opacity})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(m.x, m.y);
-    ctx.lineTo(m.x - Math.cos(m.angle) * m.length, m.y - Math.sin(m.angle) * m.length);
-    ctx.stroke();
-
-    m.x += m.speed;
-    m.y += m.speed;
-    m.opacity -= 0.02;
-
-    if (m.opacity <= 0) {
-      meteors.splice(i, 1);
+    // Gwiazdy
+    for (let i = 0; i < 200; i++) {
+      stars.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        size: Math.random() * 2,
+        speed: Math.random() * 0.5 + 0.2
+      });
     }
-  }
-}
 
-function animate() {
-  drawStars();
-  drawMeteors();
-  requestAnimationFrame(animate);
-}
-animate();
+    // Meteory
+    function spawnMeteor() {
+      meteors.push({
+        x: Math.random() * w,
+        y: -20,
+        length: Math.random() * 80 + 40,
+        speed: Math.random() * 8 + 5,
+        angle: Math.PI / 4,
+        opacity: 1
+      });
+      setTimeout(spawnMeteor, Math.random() * 2000 + 1000);
+    }
+    spawnMeteor();
+
+    function drawStars() {
+      ctx.fillStyle = "black";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "white";
+      for (let star of stars) {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.fill();
+        star.y += star.speed;
+        if (star.y > h) {
+          star.y = 0;
+          star.x = Math.random() * w;
+        }
+      }
+    }
+
+    function drawMeteors() {
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        let m = meteors[i];
+        ctx.strokeStyle = `rgba(255,255,255,${m.opacity})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - Math.cos(m.angle) * m.length, m.y - Math.sin(m.angle) * m.length);
+        ctx.stroke();
+
+        m.x += m.speed;
+        m.y += m.speed;
+        m.opacity -= 0.02;
+
+        if (m.opacity <= 0) {
+          meteors.splice(i, 1);
+        }
+      }
+    }
+
+    function animate() {
+      drawStars();
+      drawMeteors();
+      requestAnimationFrame(animate);
+    }
+    animate();
 
   </script>
-  
+  <script>
+    const timerElement = document.getElementById('timer');
+    // Set target date to 10 days from now
+    const targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() + 10);
+
+    function updateTimer() {
+      const now = new Date();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        timerElement.textContent = "00 : 00 : 00 : 00";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      timerElement.textContent =
+        `${String(days).padStart(2, '0')} : ${String(hours).padStart(2, '0')} : ${String(minutes).padStart(2, '0')} : ${String(seconds).padStart(2, '0')}`;
+    }
+
+    setInterval(updateTimer, 1000);
+    updateTimer(); 
+  </script>
+
 </body>
+
 </html>
